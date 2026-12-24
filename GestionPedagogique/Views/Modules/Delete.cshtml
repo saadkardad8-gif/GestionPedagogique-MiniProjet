@@ -1,0 +1,35 @@
+﻿@model GestionPedagogique.Models.Module
+@{
+    ViewBag.Title = "Supprimer le module";
+    int nb = Model.Inscriptions.Count;
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Modules</a> / Supprimer</div>
+<div class="titre-page"><h1>Supprimer le module « @Model.Intitule » ?</h1></div>
+
+<div class="confirmation">
+    <dl class="fiche">
+        <dt>Volume horaire</dt><dd>@Model.VolumeHoraire heures</dd>
+        <dt>Enseignant responsable</dt><dd>@Model.Enseignant.NomComplet</dd>
+    </dl>
+
+    @if (nb > 0)
+    {
+        <div class="alerte-blocage">
+            Ce module ne peut pas être supprimé : @nb inscription@(nb > 1 ? "s y sont rattachées" : " y est rattachée").
+            Désinscrivez d'abord les étudiants, puis revenez ici.
+        </div>
+        <a class="btn btn-section" href="@Url.Action("Details", new { id = Model.IdModule })">Voir les étudiants inscrits</a>
+        <a class="btn btn-contour" href="@Url.Action("Index")">Retour à la liste</a>
+    }
+    else
+    {
+        <p>Cette action est définitive. Aucun étudiant n'est inscrit à ce module.</p>
+        using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-suppression">Supprimer le module</button>
+            <a class="btn btn-contour" href="@Url.Action("Index")">Annuler</a>
+        }
+    }
+</div>

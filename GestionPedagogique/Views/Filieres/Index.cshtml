@@ -1,0 +1,53 @@
+﻿@model IEnumerable<GestionPedagogique.Models.Filiere>
+@{
+    ViewBag.Title = "Filières";
+    int total = Model.Count();
+}
+
+<div class="titre-page bandeau">
+    <div>
+        <h1>Filières</h1>
+        <p class="sous-titre">Chaque étudiant est rattaché à une seule filière. Une filière qui a des étudiants ne peut pas être supprimée.</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-contour" href="@Url.Action("Statistiques")">Statistiques</a>
+        <a class="btn btn-section" href="@Url.Action("Create")">@Html.Partial("_Icone", "plus") Ajouter une filière</a>
+    </div>
+</div>
+
+@if (total == 0)
+{
+    <div class="vide">
+        <p>Aucune filière n'est enregistrée. Ajoutez la première pour pouvoir y rattacher des étudiants.</p>
+        <a class="btn btn-section" href="@Url.Action("Create")">Ajouter une filière</a>
+    </div>
+}
+else
+{
+    <p class="compteur">@total filière@(total > 1 ? "s" : "")</p>
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead>
+                <tr>
+                    <th>Filière</th>
+                    <th class="num">Étudiants</th>
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td class="nom-principal"><a href="@Url.Action("Details", new { id = f.IdFiliere })">@f.NomFiliere</a></td>
+                        <td class="num">@f.Etudiants.Count</td>
+                        <td class="actions">
+                            <a href="@Url.Action("Details", new { id = f.IdFiliere })">Voir les étudiants</a>
+                            <a href="@Url.Action("Edit", new { id = f.IdFiliere })">Modifier</a>
+                            <a class="lien-danger" href="@Url.Action("Delete", new { id = f.IdFiliere })">Supprimer</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

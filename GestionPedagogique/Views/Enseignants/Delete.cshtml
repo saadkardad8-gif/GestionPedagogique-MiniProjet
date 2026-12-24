@@ -1,0 +1,34 @@
+﻿@model GestionPedagogique.Models.Enseignant
+@{
+    ViewBag.Title = "Supprimer l'enseignant";
+    int nb = Model.Modules.Count;
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Enseignants</a> / Supprimer</div>
+<div class="titre-page"><h1>Supprimer @Model.NomComplet ?</h1></div>
+
+<div class="confirmation">
+    <dl class="fiche">
+        <dt>Adresse e-mail</dt><dd>@Model.Email</dd>
+    </dl>
+
+    @if (nb > 0)
+    {
+        <div class="alerte-blocage">
+            Cet enseignant ne peut pas être supprimé : il est responsable de @nb module@(nb > 1 ? "s" : "").
+            Confiez ces modules à un autre enseignant, puis revenez ici.
+        </div>
+        <a class="btn btn-section" href="@Url.Action("Details", new { id = Model.IdEnseignant })">Voir ses modules</a>
+        <a class="btn btn-contour" href="@Url.Action("Index")">Retour à la liste</a>
+    }
+    else
+    {
+        <p>Cette action est définitive. Aucun module n'est confié à cet enseignant.</p>
+        using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-suppression">Supprimer l'enseignant</button>
+            <a class="btn btn-contour" href="@Url.Action("Index")">Annuler</a>
+        }
+    }
+</div>

@@ -1,0 +1,117 @@
+﻿@{
+    ViewBag.Title = "Recherche";
+    string q = (string)ViewBag.Q;
+}
+@helper Surligner(string texte, string q)
+{
+    int i = string.IsNullOrEmpty(q) ? -1 : texte.IndexOf(q, StringComparison.CurrentCultureIgnoreCase);
+    if (i < 0)
+    {
+        @texte
+    }
+    else
+    {
+        @texte.Substring(0, i)<mark>@texte.Substring(i, q.Length)</mark>@texte.Substring(i + q.Length)
+    }
+}
+
+<div class="titre-page">
+    <div>
+        <h1>Recherche</h1>
+        <p class="sous-titre">Cherchez un nom, un prénom, une adresse e-mail, un intitulé de module ou une filière.</p>
+    </div>
+</div>
+
+@using (Html.BeginForm("Recherche", "Home", FormMethod.Get, new { @class = "filtres", role = "search" }))
+{
+    <div class="champ">
+        <label for="q-page">Votre recherche</label>
+        <input type="search" id="q-page" name="q" value="@q" class="form-control" placeholder="Par exemple : benali, réseaux, data" pattern="[^&lt;&gt;]*" title="Les signes &lt; et &gt; ne sont pas autorisés" />
+    </div>
+    <div class="boutons">
+        <button type="submit" class="btn btn-section">Rechercher</button>
+    </div>
+}
+
+@if (q == null)
+{
+    <div class="vide">
+        <p>Tapez au moins un mot : l'application cherche en même temps dans les étudiants, les enseignants, les modules et les filières.</p>
+    </div>
+}
+else
+{
+    int nbEt = (int)ViewBag.NbEtudiants, nbEn = (int)ViewBag.NbEnseignants, nbMo = (int)ViewBag.NbModules, nbFi = (int)ViewBag.NbFilieres;
+    int total = nbEt + nbEn + nbMo + nbFi;
+    if (total == 0)
+    {
+        <div class="vide">
+            <p>Aucun résultat pour « @q ». Essayez avec une partie du nom ou vérifiez l'orthographe.</p>
+        </div>
+    }
+    else
+    {
+        <p class="compteur">@total résultat@(total > 1 ? "s" : "") pour « @q »</p>
+
+        if (nbEt > 0)
+        {
+            <section class="groupe-resultats sec-etudiants">
+                <h2>Étudiants <span class="pastille pastille-etudiants">@nbEt</span></h2>
+                <ul class="resultats">
+                    @foreach (var e in (List<GestionPedagogique.Models.Etudiant>)ViewBag.Etudiants)
+                    {
+                        <li>
+                            <span class="avatar av@(e.IdEtudiant % 6)">@e.Initiales</span>
+                            <span class="qui"><a href="@Url.Action("Details", "Etudiants", new { id = e.IdEtudiant })">@Surligner(e.NomComplet, q)</a><span>@Surligner(e.Email, q)</span></span>
+                            <span class="pastille pastille-filieres">@e.Filiere.NomFiliere</span>
+                        </li>
+                    }
+                </ul>
+                @if (nbEt > 8) { <a class="plus" href="@Url.Action("Index", "Etudiants", new { q = q })">Voir les @nbEt étudiants</a> }
+            </section>
+        }
+        if (nbEn > 0)
+        {
+            <section class="groupe-resultats sec-enseignants">
+                <h2>Enseignants <span class="pastille pastille-enseignants">@nbEn</span></h2>
+                <ul class="resultats">
+                    @foreach (var e in (List<GestionPedagogique.Models.Enseignant>)ViewBag.Enseignants)
+                    {
+                        <li>
+                            <span class="avatar av@(e.IdEnseignant % 6)">@e.Initiales</span>
+                            <span class="qui"><a href="@Url.Action("Details", "Enseignants", new { id = e.IdEnseignant })">@Surligner(e.NomComplet, q)</a><span>@Surligner(e.Email, q)</span></span>
+                        </li>
+                    }
+                </ul>
+                @if (nbEn > 8) { <a class="plus" href="@Url.Action("Index", "Enseignants", new { q = q })">Voir les @nbEn enseignants</a> }
+            </section>
+        }
+        if (nbMo > 0)
+        {
+            <section class="groupe-resultats sec-modules">
+                <h2>Modules <span class="pastille pastille-modules">@nbMo</span></h2>
+                <ul class="resultats">
+                    @foreach (var m in (List<GestionPedagogique.Models.Module>)ViewBag.Modules)
+                    {
+                        <li>
+                            <span class="qui"><a href="@Url.Action("Details", "Modules", new { id = m.IdModule })">@Surligner(m.Intitule, q)</a><span>@m.Enseignant.NomComplet · @m.VolumeHoraire h</span></span>
+                        </li>
+                    }
+                </ul>
+                @if (nbMo > 8) { <a class="plus" href="@Url.Action("Index", "Modules", new { q = q })">Voir les @nbMo modules</a> }
+            </section>
+        }
+        if (nbFi > 0)
+        {
+            <section class="groupe-resultats sec-filieres">
+                <h2>Filières <span class="pastille pastille-filieres">@nbFi</span></h2>
+                <ul class="resultats">
+                    @foreach (var f in (List<GestionPedagogique.Models.Filiere>)ViewBag.Filieres)
+                    {
+                        <li><span class="qui"><a href="@Url.Action("Details", "Filieres", new { id = f.IdFiliere })">@Surligner(f.NomFiliere, q)</a></span></li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+}

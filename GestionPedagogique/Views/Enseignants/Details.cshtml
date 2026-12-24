@@ -1,0 +1,55 @@
+﻿@model GestionPedagogique.Models.Enseignant
+@{
+    ViewBag.Title = Model.NomComplet;
+    int nb = Model.Modules.Count;
+    int heures = Model.Modules.Sum(m => m.VolumeHoraire);
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Enseignants</a> / @Model.NomComplet</div>
+
+<div class="titre-page">
+    <div class="titre-profil"><span class="avatar avatar-lg av@(Model.IdEnseignant % 6)">@Model.Initiales</span><h1>@Model.NomComplet</h1></div>
+    <div class="actions">
+        <a class="btn btn-contour" href="@Url.Action("Edit", new { id = Model.IdEnseignant })">Modifier la fiche</a>
+        <a class="btn btn-section" href="@Url.Action("Create", "Modules", new { idEnseignant = Model.IdEnseignant })">Ajouter un module</a>
+    </div>
+</div>
+
+<dl class="fiche">
+    <dt>Nom</dt><dd>@Model.Nom</dd>
+    <dt>Prénom</dt><dd>@Model.Prenom</dd>
+    <dt>Adresse e-mail</dt><dd>@Model.Email</dd>
+    <dt>Charge horaire</dt><dd>@heures heures sur @nb module@(nb > 1 ? "s" : "")</dd>
+</dl>
+
+<div class="section-titre">
+    <h2>Modules pris en charge</h2>
+</div>
+
+@if (nb == 0)
+{
+    <div class="vide">
+        <p>Cet enseignant n'est responsable d'aucun module pour le moment.</p>
+        <a class="btn btn-section" href="@Url.Action("Create", "Modules", new { idEnseignant = Model.IdEnseignant })">Ajouter un module</a>
+    </div>
+}
+else
+{
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead>
+                <tr><th>Module</th><th class="num">Volume horaire</th><th><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Modules)
+                {
+                    <tr>
+                        <td class="nom-principal"><a href="@Url.Action("Details", "Modules", new { id = m.IdModule })">@m.Intitule</a></td>
+                        <td class="num">@m.VolumeHoraire h</td>
+                        <td class="actions"><a href="@Url.Action("Details", "Modules", new { id = m.IdModule })">Voir le module</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

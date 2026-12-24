@@ -1,0 +1,108 @@
+﻿@model GestionPedagogique.Models.Inscription
+@{
+    ViewBag.Title = "Inscrire un étudiant";
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Inscriptions</a> / Nouvelle inscription</div>
+<div class="titre-page">
+    <div>
+        <h1>Inscrire un étudiant à un module</h1>
+        <p class="sous-titre">Choisissez l'étudiant, le module et l'année universitaire. Les doublons sont refusés.</p>
+    </div>
+</div>
+
+@using (Html.BeginForm(null, null, FormMethod.Post, new { @class = "formulaire" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="depuis" value="@ViewBag.Depuis" />
+    @Html.ValidationSummary(true, "")
+
+    <div class="row g-3">
+        <div class="col-12">
+            @Html.LabelFor(m => m.IdEtudiant, new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.IdEtudiant, (SelectList)ViewBag.ListeEtudiants, "Choisir un étudiant", new { @class = "form-select" })
+            @Html.ValidationMessageFor(m => m.IdEtudiant)
+        </div>
+        <div class="col-12">
+            @Html.LabelFor(m => m.IdModule, new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.IdModule, (SelectList)ViewBag.ListeModules, "Choisir un module", new { @class = "form-select" })
+            @Html.ValidationMessageFor(m => m.IdModule)
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.AnneeUniversitaire, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.AnneeUniversitaire, new { @class = "form-control", maxlength = 9, autocomplete = "off", placeholder = "2026-2027", inputmode = "numeric" })
+            @Html.ValidationMessageFor(m => m.AnneeUniversitaire)
+            <div class="form-text">Format AAAA-AAAA, la seconde année suit la première.</div>
+        </div>
+    </div>
+
+    <section class="simulateur" id="simulateur" aria-live="polite"
+             data-url="@Url.Action("Impact")">
+        <h2>Et si on inscrivait… ?</h2>
+        <p class="texte-secondaire" id="simulateur-vide">Choisissez un étudiant et un module : l'effet de l'inscription s'affiche ici avant que vous l'enregistriez.</p>
+        <div id="simulateur-contenu" hidden></div>
+    </section>
+
+    <div class="barre-boutons">
+        <button type="submit" class="btn btn-section">Enregistrer l'inscription</button>
+        <a class="btn btn-contour" href="@Url.Action("Index")">Annuler</a>
+    </div>
+}
+
+<script>
+(function () {
+    var zone = document.getElementById("simulateur");
+    if (!zone) return;
+    var champEtudiant = document.getElementById("IdEtudiant");
+    var champModule = document.getElementById("IdModule");
+    var champAnnee = document.getElementById("AnneeUniversitaire");
+    var vide = document.getElementById("simulateur-vide");
+    var contenu = document.getElementById("simulateur-contenu");
+    var minuterie = null, numero = 0;
+
+    function echapper(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+    function ligne(titre, avant, apres, unite, alerte) {
+        var change = avant !== apres;
+        return '<div class="sim-ligne' + (alerte ? ' sim-alerte' : '') + '"><span class="sim-titre">' + titre + '</span>' +
+               '<span class="sim-valeur">' + avant + unite + (change ? ' <b aria-label="devient">→</b> <strong>' + apres + unite + '</strong>' : '') + '</span></div>';
+    }
+
+    function afficher(d) {
+        if (!d || !d.pret) {
+            contenu.hidden = true; vide.hidden = false;
+            vide.textContent = d && d.erreur ? d.erreur : "Choisissez un étudiant et un module : l'effet de l'inscription s'affiche ici avant que vous l'enregistriez.";
+            return;
+        }
+        var html = '<p class="sim-resume"><strong>' + echapper(d.etudiant) + '</strong> (' + echapper(d.filiere) + ') et <strong>' + echapper(d.module) +
+                   '</strong> (' + echapper(d.enseignant) + ', ' + d.volume + ' h), année ' + echapper(d.annee) + '.</p>';
+        if (d.dejaInscrit) {
+            html += '<p class="sim-avertissement">Cet étudiant est déjà inscrit à ce module cette année : l\'inscription serait refusée.</p>';
+        } else {
+            var complet = d.placesApres >= d.capacite;
+            html += ligne("Modules suivis par l'étudiant", d.modulesAvant, d.modulesApres, "", false);
+            html += ligne("Charge de l'étudiant", d.heuresAvant, d.heuresApres, " h", false);
+            html += ligne("Places occupées dans le module", d.placesAvant, d.placesApres, " / " + d.capacite, complet);
+            if (complet) html += '<p class="sim-avertissement">Le module serait complet après cette inscription. Elle reste possible.</p>';
+        }
+        vide.hidden = true; contenu.innerHTML = html; contenu.hidden = false;
+    }
+
+    function calculer() {
+        var e = champEtudiant.value, m = champModule.value, a = champAnnee.value;
+        if (!e || !m) { afficher(null); return; }
+        var mon = ++numero;
+        var url = zone.getAttribute("data-url") + "?idEtudiant=" + encodeURIComponent(e) + "&idModule=" + encodeURIComponent(m) + "&annee=" + encodeURIComponent(a);
+        fetch(url, { credentials: "same-origin" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (mon === numero) afficher(d); })
+            .catch(function () { if (mon === numero) afficher(null); });
+    }
+
+    function differer() { clearTimeout(minuterie); minuterie = setTimeout(calculer, 250); }
+    champEtudiant.addEventListener("change", calculer);
+    champModule.addEventListener("change", calculer);
+    champAnnee.addEventListener("input", differer);
+    calculer();
+})();
+</script>

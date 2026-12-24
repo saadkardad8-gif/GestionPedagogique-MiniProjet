@@ -1,0 +1,21 @@
+﻿@model GestionPedagogique.Models.Enseignant
+
+@Html.ValidationSummary(true, "")
+
+<div class="row g-3">
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.Prenom, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Prenom, new { @class = "form-control", maxlength = 60, autocomplete = "off", autofocus = "autofocus" })
+        @Html.ValidationMessageFor(m => m.Prenom)
+    </div>
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.Nom, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Nom, new { @class = "form-control", maxlength = 60, autocomplete = "off" })
+        @Html.ValidationMessageFor(m => m.Nom)
+    </div>
+    <div class="col-12">
+        @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", maxlength = 150, autocomplete = "off", placeholder = "prenom.nom@univ-demo.ma" })
+        @Html.ValidationMessageFor(m => m.Email)
+    </div>
+</div>

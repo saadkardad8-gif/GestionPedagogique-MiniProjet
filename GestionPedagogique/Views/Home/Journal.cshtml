@@ -1,0 +1,118 @@
+﻿@using GestionPedagogique.Services
+@model PageDeListe<GestionPedagogique.Services.Journal.Entree>
+@{
+    ViewBag.Title = "Journal des opérations";
+    int total = Model.Total;
+    bool recherche = (bool)ViewBag.Recherche;
+    string type = (string)ViewBag.Type, operation = (string)ViewBag.Operation;
+    string[] types = { "Filière", "Étudiant", "Enseignant", "Module", "Inscription" };
+    string[] operations = { "Création", "Modification", "Suppression" };
+}
+@functions {
+    static string Classe(string action)
+    {
+        return action == "Création" ? "pastille-etudiants" : (action == "Suppression" ? "pastille-inscriptions" : "pastille-enseignants");
+    }
+}
+
+<div class="titre-page">
+    <div>
+        <h1>Journal des opérations</h1>
+        <p class="sous-titre">Chaque création, modification ou suppression de fiche est notée dans le fichier App_Data\journal.log. Les plus récentes apparaissent en premier.</p>
+    </div>
+</div>
+
+@using (Html.BeginForm("Journal", "Home", FormMethod.Get, new { @class = "filtres", role = "search" }))
+{
+    <div class="champ">
+        <label for="q">Contient</label>
+        <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Un nom, un module..." pattern="[^&lt;&gt;]*" title="Les signes &lt; et &gt; ne sont pas autorisés" />
+    </div>
+    <div class="champ">
+        <label for="type">Type de fiche</label>
+        <select id="type" name="type" class="form-select">
+            <option value="">Tous les types</option>
+            @foreach (string t in types)
+            {
+                <option value="@t" selected="@(t == type)">@t</option>
+            }
+        </select>
+    </div>
+    <div class="champ">
+        <label for="operation">Opération</label>
+        <select id="operation" name="operation" class="form-select">
+            <option value="">Toutes les opérations</option>
+            @foreach (string o in operations)
+            {
+                <option value="@o" selected="@(o == operation)">@o</option>
+            }
+        </select>
+    </div>
+    <div class="boutons">
+        <button type="submit" class="btn btn-section">Filtrer</button>
+        @if (recherche)
+        {
+            <a class="btn btn-contour" href="@Url.Action("Journal")">Effacer</a>
+        }
+    </div>
+}
+
+@if (total == 0)
+{
+    <div class="vide">
+        @if (recherche)
+        {
+            <p>Aucune opération ne correspond à ces filtres.</p>
+            <a class="btn btn-contour" href="@Url.Action("Journal")">Effacer les filtres</a>
+        }
+        else
+        {
+            <p>Le journal est vide : il se remplit dès qu'une fiche est créée, modifiée ou supprimée.</p>
+        }
+    </div>
+}
+else
+{
+    <p class="compteur">@total opération@(total > 1 ? "s" : "")</p>
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead>
+                <tr><th>Date</th><th>Opération</th><th>Fiche</th><th>Détails</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td class="nowrap">@e.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><span class="pastille @Classe(e.Action)">@e.Action</span></td>
+                        <td>
+                            <span class="texte-secondaire">@e.Type</span><br />
+                            @if (e.Action != "Suppression" && e.Type == "Étudiant")
+                            {
+                                <a href="@Url.Action("Details", "Etudiants", new { id = e.Id })">@e.Libelle</a>
+                            }
+                            else if (e.Action != "Suppression" && e.Type == "Module")
+                            {
+                                <a href="@Url.Action("Details", "Modules", new { id = e.Id })">@e.Libelle</a>
+                            }
+                            else if (e.Action != "Suppression" && e.Type == "Enseignant")
+                            {
+                                <a href="@Url.Action("Details", "Enseignants", new { id = e.Id })">@e.Libelle</a>
+                            }
+                            else if (e.Action != "Suppression" && e.Type == "Filière")
+                            {
+                                <a href="@Url.Action("Details", "Filieres", new { id = e.Id })">@e.Libelle</a>
+                            }
+                            else
+                            {
+                                @e.Libelle
+                            }
+                        </td>
+                        <td class="details-journal">@e.Details</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @Html.Pagination(Model)
+}

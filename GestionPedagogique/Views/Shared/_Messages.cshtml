@@ -1,0 +1,19 @@
+﻿@* Messages envoyés par les contrôleurs via TempData (Succes / Erreur), affichés sous forme de notifications flottantes. *@
+<div class="toasts" id="toasts" aria-live="polite">
+@if (TempData["Succes"] != null)
+{
+    <div class="toast-app toast-succes" role="status">
+        <span class="toast-icone" aria-hidden="true">✓</span>
+        <span class="toast-texte">@TempData["Succes"]</span>
+        <button type="button" class="btn-close" aria-label="Fermer la notification" data-fermer-toast></button>
+    </div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="toast-app toast-erreur" role="alert">
+        <span class="toast-icone" aria-hidden="true">!</span>
+        <span class="toast-texte">@TempData["Erreur"]</span>
+        <button type="button" class="btn-close" aria-label="Fermer la notification" data-fermer-toast></button>
+    </div>
+}
+</div>

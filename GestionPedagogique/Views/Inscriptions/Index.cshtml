@@ -1,0 +1,93 @@
+﻿@using GestionPedagogique.Services
+@model PageDeListe<GestionPedagogique.Models.Inscription>
+@{
+    ViewBag.Title = "Inscriptions";
+    int total = Model.Total;
+    bool recherche = (bool)ViewBag.Recherche;
+}
+
+<div class="titre-page bandeau">
+    <div>
+        <h1>Inscriptions</h1>
+        <p class="sous-titre">Un étudiant ne peut être inscrit qu'une seule fois à un même module pour une même année universitaire.</p>
+    </div>
+    <a class="btn btn-section" href="@Url.Action("Create")">@Html.Partial("_Icone", "plus") Inscrire un étudiant</a>
+</div>
+
+@using (Html.BeginForm("Index", "Inscriptions", FormMethod.Get, new { @class = "filtres", role = "search" }))
+{
+    <div class="champ">
+        <label for="annee">Année universitaire</label>
+        @Html.DropDownList("annee", (SelectList)ViewBag.Annees, "Toutes les années", new { @class = "form-select" })
+    </div>
+    <div class="champ">
+        <label for="idModule">Module</label>
+        @Html.DropDownList("idModule", (SelectList)ViewBag.Modules, "Tous les modules", new { @class = "form-select" })
+    </div>
+    <div class="champ">
+        <label for="idEtudiant">Étudiant</label>
+        @Html.DropDownList("idEtudiant", (SelectList)ViewBag.Etudiants, "Tous les étudiants", new { @class = "form-select" })
+    </div>
+    <div class="boutons">
+        <button type="submit" class="btn btn-section">Filtrer</button>
+        @if (recherche)
+        {
+            <a class="btn btn-contour" href="@Url.Action("Index")">Effacer</a>
+        }
+    </div>
+}
+
+@if (total == 0)
+{
+    <div class="vide">
+        @if (recherche)
+        {
+            <p>Aucune inscription ne correspond à ces filtres. Modifiez-les ou effacez-les.</p>
+            <a class="btn btn-contour" href="@Url.Action("Index")">Effacer les filtres</a>
+        }
+        else
+        {
+            <p>Aucune inscription n'est enregistrée. Inscrivez un étudiant à un module pour commencer.</p>
+            <a class="btn btn-section" href="@Url.Action("Create")">Inscrire un étudiant</a>
+        }
+    </div>
+}
+else
+{
+    <div class="barre-liste">
+        <p class="compteur">@total inscription@(total > 1 ? "s" : "")@(recherche ? " trouvée" + (total > 1 ? "s" : "") : "")</p>
+        <a class="btn btn-contour btn-petit" href="@Url.Action("Export", new { annee = Request.QueryString["annee"], idModule = Request.QueryString["idModule"], idEtudiant = Request.QueryString["idEtudiant"] })" title="Télécharger cette liste au format CSV (ouvrable dans Excel)">@Html.Partial("_Icone", "telecharger") Exporter en CSV</a>
+        <a class="btn btn-contour btn-petit" href="@Url.Action("Export", new { annee = Request.QueryString["annee"], idModule = Request.QueryString["idModule"], idEtudiant = Request.QueryString["idEtudiant"], format = "xlsx" })" title="Télécharger cette liste dans un classeur Excel (.xlsx)">@Html.Partial("_Icone", "telecharger") Exporter en Excel</a>
+    </div>
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead>
+                <tr>
+                    @Html.EnteteTri(Model, "Année", "annee")
+                    @Html.EnteteTri(Model, "Étudiant", "etudiant")
+                    @Html.EnteteTri(Model, "Filière", "filiere")
+                    @Html.EnteteTri(Model, "Module", "module")
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var i in Model)
+                {
+                    <tr>
+                        <td><span class="pastille pastille-inscriptions">@i.AnneeUniversitaire</span></td>
+                        <td class="nom-principal">
+                            <div class="cellule-personne">
+                                <span class="avatar av@(i.IdEtudiant % 6)">@i.Etudiant.Initiales</span>
+                                <a href="@Url.Action("Details", "Etudiants", new { id = i.IdEtudiant })">@i.Etudiant.NomComplet</a>
+                            </div>
+                        </td>
+                        <td><span class="pastille pastille-filieres">@i.Etudiant.Filiere.NomFiliere</span></td>
+                        <td><a href="@Url.Action("Details", "Modules", new { id = i.IdModule })">@i.Module.Intitule</a></td>
+                        <td class="actions"><a class="lien-danger" href="@Url.Action("Delete", new { id = i.IdInscription })">Désinscrire</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @Html.Pagination(Model)
+}

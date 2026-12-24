@@ -1,0 +1,18 @@
+﻿@model GestionPedagogique.Models.Etudiant
+@{
+    ViewBag.Title = "Modifier l'étudiant";
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Étudiants</a> / <a href="@Url.Action("Details", new { id = Model.IdEtudiant })">@Model.NomComplet</a> / Modifier</div>
+<div class="titre-page"><h1>Modifier la fiche de l'étudiant</h1></div>
+
+@using (Html.BeginForm(null, null, FormMethod.Post, new { @class = "formulaire" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.IdEtudiant)
+    @Html.Partial("_Form")
+    <div class="barre-boutons">
+        <button type="submit" class="btn btn-section">Enregistrer les modifications</button>
+        <a class="btn btn-contour" href="@Url.Action("Details", new { id = Model.IdEtudiant })">Annuler</a>
+    </div>
+}

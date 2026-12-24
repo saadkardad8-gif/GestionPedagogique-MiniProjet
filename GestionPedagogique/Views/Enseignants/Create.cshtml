@@ -1,0 +1,17 @@
+﻿@model GestionPedagogique.Models.Enseignant
+@{
+    ViewBag.Title = "Ajouter un enseignant";
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Enseignants</a> / Ajouter</div>
+<div class="titre-page"><h1>Ajouter un enseignant</h1></div>
+
+@using (Html.BeginForm(null, null, FormMethod.Post, new { @class = "formulaire" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.Partial("_Form")
+    <div class="barre-boutons">
+        <button type="submit" class="btn btn-section">Enregistrer l'enseignant</button>
+        <a class="btn btn-contour" href="@Url.Action("Index")">Annuler</a>
+    </div>
+}

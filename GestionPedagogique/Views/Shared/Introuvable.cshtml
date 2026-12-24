@@ -1,0 +1,13 @@
+﻿@{
+    ViewBag.Title = "Fiche introuvable";
+    string objet = (ViewBag.Objet as string) ?? "fiche";
+}
+
+<div class="titre-page">
+    <div>
+        <h1>Fiche introuvable</h1>
+        <p class="sous-titre">La fiche demandée (@objet) n'existe pas ou a été supprimée. Revenez à la liste pour retrouver ce que vous cherchez.</p>
+    </div>
+</div>
+<a class="btn btn-section" href="javascript:history.back()">Revenir à la page précédente</a>
+<a class="btn btn-contour" href="@Url.Action("Index", "Home")">Aller à l'accueil</a>

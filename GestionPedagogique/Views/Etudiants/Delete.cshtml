@@ -1,0 +1,35 @@
+﻿@model GestionPedagogique.Models.Etudiant
+@{
+    ViewBag.Title = "Supprimer l'étudiant";
+    int nb = Model.Inscriptions.Count;
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Étudiants</a> / Supprimer</div>
+<div class="titre-page"><h1>Supprimer @Model.NomComplet ?</h1></div>
+
+<div class="confirmation">
+    <dl class="fiche">
+        <dt>Adresse e-mail</dt><dd>@Model.Email</dd>
+        <dt>Filière</dt><dd>@Model.Filiere.NomFiliere</dd>
+    </dl>
+
+    @if (nb > 0)
+    {
+        <div class="alerte-blocage">
+            Cet étudiant ne peut pas être supprimé : il a @nb inscription@(nb > 1 ? "s" : "").
+            Désinscrivez-le de ses modules, puis revenez ici.
+        </div>
+        <a class="btn btn-section" href="@Url.Action("Details", new { id = Model.IdEtudiant })">Voir ses inscriptions</a>
+        <a class="btn btn-contour" href="@Url.Action("Index")">Retour à la liste</a>
+    }
+    else
+    {
+        <p>Cette action est définitive. Aucune inscription n'est liée à cet étudiant.</p>
+        using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-suppression">Supprimer l'étudiant</button>
+            <a class="btn btn-contour" href="@Url.Action("Index")">Annuler</a>
+        }
+    }
+</div>

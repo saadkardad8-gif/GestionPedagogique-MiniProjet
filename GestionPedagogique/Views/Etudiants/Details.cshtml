@@ -1,0 +1,119 @@
+﻿@model GestionPedagogique.Models.Etudiant
+@{
+    ViewBag.Title = Model.NomComplet;
+    var parAnnee = Model.Inscriptions.GroupBy(i => i.AnneeUniversitaire).OrderByDescending(g => g.Key).ToList();
+    int nb = Model.Inscriptions.Count;
+    int totalHeures = Model.Inscriptions.Sum(i => i.Module.VolumeHoraire);
+}
+
+@* En-tête visible seulement à l'impression : transforme la page en fiche officielle. *@
+<div class="entete-impression">
+    <img src="@Url.Content("~/Content/img/isga.png")" alt="ISGA" />
+    <div>
+        <strong>Fiche étudiant</strong>
+        <span>ISGA · Département d'informatique · année universitaire @ViewBag.AnneeCourante</span>
+        <span>Éditée le @DateTime.Now.ToString("dd/MM/yyyy")</span>
+    </div>
+</div>
+
+<div class="fil"><a href="@Url.Action("Index")">Étudiants</a> / @Model.NomComplet</div>
+
+<div class="titre-page">
+    <div class="titre-profil"><span class="avatar avatar-lg av@(Model.IdEtudiant % 6)">@Model.Initiales</span><h1>@Model.NomComplet</h1></div>
+    <div class="actions">
+        <button type="button" class="btn btn-contour" onclick="window.print()">@Html.Partial("_Icone", "imprimer") Imprimer la fiche</button>
+        <a class="btn btn-contour" href="@Url.Action("Edit", new { id = Model.IdEtudiant })">Modifier la fiche</a>
+        <a class="btn btn-section" href="@Url.Action("Create", "Inscriptions", new { idEtudiant = Model.IdEtudiant, depuis = "etudiant" })">Inscrire à un module</a>
+    </div>
+</div>
+
+<dl class="fiche">
+    <dt>Nom</dt><dd>@Model.Nom</dd>
+    <dt>Prénom</dt><dd>@Model.Prenom</dd>
+    <dt>Adresse e-mail</dt><dd>@Model.Email</dd>
+    <dt>Filière</dt>
+    <dd><a class="pastille pastille-filieres" href="@Url.Action("Details", "Filieres", new { id = Model.IdFiliere })">@Model.Filiere.NomFiliere</a></dd>
+</dl>
+
+<div class="section-titre">
+    <h2>Modules suivis</h2>
+    <span class="texte-secondaire">@nb inscription@(nb > 1 ? "s" : "") · @totalHeures h au total</span>
+</div>
+
+@if (nb == 0)
+{
+    <div class="vide">
+        <p>Cet étudiant n'est inscrit à aucun module pour le moment.</p>
+        <a class="btn btn-section" href="@Url.Action("Create", "Inscriptions", new { idEtudiant = Model.IdEtudiant, depuis = "etudiant" })">Inscrire à un module</a>
+    </div>
+}
+else
+{
+    foreach (var groupe in parAnnee)
+    {
+        <h3 class="annee-titre">Année universitaire @groupe.Key <span class="pastille pastille-inscriptions">@groupe.Count() module@(groupe.Count() > 1 ? "s" : "") · @groupe.Sum(x => x.Module.VolumeHoraire) h</span></h3>
+        <div class="tableau-defilant">
+            <table class="registre">
+                <thead>
+                    <tr><th>Module</th><th>Enseignant responsable</th><th class="num">Volume horaire</th><th class="hors-impression"><span class="visually-hidden">Actions</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in groupe.OrderBy(x => x.Module.Intitule))
+                    {
+                        <tr>
+                            <td class="nom-principal"><a href="@Url.Action("Details", "Modules", new { id = i.IdModule })">@i.Module.Intitule</a></td>
+                            <td>@i.Module.Enseignant.NomComplet</td>
+                            <td class="num">@i.Module.VolumeHoraire h</td>
+                            <td class="actions hors-impression"><a class="lien-danger" href="@Url.Action("Delete", "Inscriptions", new { id = i.IdInscription, depuis = "etudiant" })">Désinscrire</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@{
+    var conseilles = (List<GestionPedagogique.Controllers.ModuleConseille>)ViewBag.Conseilles;
+    var historique = (List<GestionPedagogique.Services.Journal.Entree>)ViewBag.Historique;
+}
+
+@if (conseilles.Count > 0)
+{
+    <div class="section-titre hors-impression">
+        <h2>Modules conseillés</h2>
+        <span class="texte-secondaire">Suivis cette année par au moins la moitié de sa filière</span>
+    </div>
+    <ul class="conseilles hors-impression">
+        @foreach (var c in conseilles)
+        {
+            <li>
+                <span><a href="@Url.Action("Details", "Modules", new { id = c.IdModule })">@c.Intitule</a>
+                <span class="texte-secondaire">@c.Nombre étudiant@(c.Nombre > 1 ? "s" : "") sur @c.Total</span></span>
+                <a class="btn btn-contour btn-petit" href="@Url.Action("Create", "Inscriptions", new { idEtudiant = Model.IdEtudiant, idModule = c.IdModule, depuis = "etudiant" })">Inscrire</a>
+            </li>
+        }
+    </ul>
+}
+
+<div class="section-titre hors-impression">
+    <h2>Historique</h2>
+    <span class="texte-secondaire">Dernières opérations sur cette fiche (journal)</span>
+</div>
+@if (historique.Count == 0)
+{
+    <p class="texte-secondaire hors-impression">Aucune opération n'a encore été notée pour cet étudiant. Le journal se remplit à partir de maintenant.</p>
+}
+else
+{
+    <ul class="historique hors-impression">
+        @foreach (var h in historique)
+        {
+            <li>
+                <span class="quand">@h.Date.ToString("dd/MM/yyyy HH:mm")</span>
+                <span class="pastille @(h.Action == "Création" ? "pastille-etudiants" : (h.Action == "Suppression" ? "pastille-inscriptions" : "pastille-enseignants"))">@h.Action</span>
+                <span class="quoi"><strong>@h.Type</strong> · @h.Libelle@if (!string.IsNullOrEmpty(h.Details)) { <span class="texte-secondaire"> — @h.Details</span> }</span>
+            </li>
+        }
+    </ul>
+}

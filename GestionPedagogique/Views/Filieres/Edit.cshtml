@@ -1,0 +1,18 @@
+﻿@model GestionPedagogique.Models.Filiere
+@{
+    ViewBag.Title = "Modifier la filière";
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Filières</a> / Modifier</div>
+<div class="titre-page"><h1>Modifier la filière</h1></div>
+
+@using (Html.BeginForm(null, null, FormMethod.Post, new { @class = "formulaire" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.IdFiliere)
+    @Html.Partial("_Form")
+    <div class="barre-boutons">
+        <button type="submit" class="btn btn-section">Enregistrer les modifications</button>
+        <a class="btn btn-contour" href="@Url.Action("Index")">Annuler</a>
+    </div>
+}

@@ -1,0 +1,43 @@
+﻿@model GestionPedagogique.Models.Etudiant
+
+@Html.ValidationSummary(true, "")
+
+@if (ViewBag.Doublons != null)
+{
+    <div class="alerte-doublon" role="alert">
+        <strong>Un étudiant très ressemblant existe déjà :</strong>
+        <ul>
+            @foreach (string d in (System.Collections.Generic.List<string>)ViewBag.Doublons)
+            {
+                <li>@d</li>
+            }
+        </ul>
+        <label class="confirmer-doublon">
+            <input type="checkbox" name="creerQuandMeme" value="true" required />
+            Ce n'est pas un doublon : créer quand même
+        </label>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.Prenom, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Prenom, new { @class = "form-control", maxlength = 60, autocomplete = "off", autofocus = "autofocus" })
+        @Html.ValidationMessageFor(m => m.Prenom)
+    </div>
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.Nom, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Nom, new { @class = "form-control", maxlength = 60, autocomplete = "off" })
+        @Html.ValidationMessageFor(m => m.Nom)
+    </div>
+    <div class="col-12">
+        @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", maxlength = 150, autocomplete = "off", placeholder = "prenom.nom@etu.univ-demo.ma" })
+        @Html.ValidationMessageFor(m => m.Email)
+    </div>
+    <div class="col-12">
+        @Html.LabelFor(m => m.IdFiliere, new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.IdFiliere, (SelectList)ViewBag.ListeFilieres, "Choisir une filière", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.IdFiliere)
+    </div>
+</div>

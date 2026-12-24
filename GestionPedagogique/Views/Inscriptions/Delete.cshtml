@@ -1,0 +1,23 @@
+﻿@model GestionPedagogique.Models.Inscription
+@{
+    ViewBag.Title = "Désinscrire";
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Inscriptions</a> / Désinscrire</div>
+<div class="titre-page"><h1>Désinscrire @Model.Etudiant.NomComplet ?</h1></div>
+
+<div class="confirmation">
+    <dl class="fiche">
+        <dt>Étudiant</dt><dd>@Model.Etudiant.NomComplet</dd>
+        <dt>Module</dt><dd>@Model.Module.Intitule</dd>
+        <dt>Année universitaire</dt><dd>@Model.AnneeUniversitaire</dd>
+    </dl>
+
+    <p>L'étudiant et le module restent enregistrés : seule cette inscription est supprimée.</p>
+    @using (Html.BeginForm("Delete", "Inscriptions", new { id = Model.IdInscription, depuis = ViewBag.Depuis }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-suppression">Désinscrire</button>
+        <a class="btn btn-contour" href="@Url.Action("Index")">Annuler</a>
+    }
+</div>

@@ -1,0 +1,30 @@
+﻿@model GestionPedagogique.Models.Filiere
+@{
+    ViewBag.Title = "Supprimer la filière";
+    int nb = Model.Etudiants.Count;
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Filières</a> / Supprimer</div>
+<div class="titre-page"><h1>Supprimer la filière « @Model.NomFiliere » ?</h1></div>
+
+<div class="confirmation">
+    @if (nb > 0)
+    {
+        <div class="alerte-blocage">
+            Cette filière ne peut pas être supprimée : @nb étudiant@(nb > 1 ? "s y sont rattachés" : " y est rattaché").
+            Changez leur filière, puis revenez ici.
+        </div>
+        <a class="btn btn-section" href="@Url.Action("Details", new { id = Model.IdFiliere })">Voir les étudiants de la filière</a>
+        <a class="btn btn-contour" href="@Url.Action("Index")">Retour à la liste</a>
+    }
+    else
+    {
+        <p>Cette action est définitive. Aucun étudiant n'est rattaché à cette filière.</p>
+        using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-suppression">Supprimer la filière</button>
+            <a class="btn btn-contour" href="@Url.Action("Index")">Annuler</a>
+        }
+    }
+</div>

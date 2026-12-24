@@ -1,0 +1,89 @@
+﻿@model IEnumerable<GestionPedagogique.Controllers.StatFiliere>
+@{
+    ViewBag.Title = "Statistiques par filière";
+    var stats = Model.ToList();
+    string annee = (string)ViewBag.Annee;
+    var annees = (List<string>)ViewBag.Annees;
+    bool anneeEnCours = annee == GestionPedagogique.Controllers.BaseController.AnneeCourante();
+    int totalEtudiants = stats.Sum(s => s.Etudiants);
+    int totalInscriptions = stats.Sum(s => s.Inscriptions);
+    int totalSans = stats.Sum(s => s.SansInscription);
+    double moyenneGenerale = totalEtudiants == 0 ? 0 : (double)totalInscriptions / totalEtudiants;
+    double maxMoyenne = stats.Count == 0 ? 1 : Math.Max(0.1, stats.Max(s => s.Moyenne));
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Filières</a> / Statistiques</div>
+
+<div class="titre-page">
+    <div>
+        <h1>Statistiques par filière</h1>
+        <p class="sous-titre">Chiffres de l'année universitaire @annee : étudiants, inscriptions et nombre moyen de modules suivis par étudiant.</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-contour" href="@Url.Action("Index")">Retour aux filières</a>
+    </div>
+</div>
+
+<div class="choix-annee" role="group" aria-label="Choisir l'année universitaire">
+    @foreach (var a in annees)
+    {
+        <a class="@(a == annee ? "actif" : "")" href="@Url.Action("Statistiques", new { annee = a })">@a</a>
+    }
+</div>
+
+@if (stats.Count == 0)
+{
+    <div class="vide">
+        <p>Aucune filière n'est enregistrée : il n'y a pas encore de statistiques à afficher.</p>
+        <a class="btn btn-section" href="@Url.Action("Create")">Ajouter une filière</a>
+    </div>
+}
+else
+{
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead>
+                <tr>
+                    <th>Filière</th>
+                    <th class="num">Étudiants</th>
+                    <th class="num">Inscriptions @annee</th>
+                    <th class="num">Modules par étudiant</th>
+                    <th class="num">Sans inscription</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in stats)
+                {
+                    <tr>
+                        <td class="nom-principal"><a href="@Url.Action("Details", new { id = s.IdFiliere })">@s.Nom</a></td>
+                        <td class="num">@s.Etudiants</td>
+                        <td class="num">@s.Inscriptions</td>
+                        <td class="num">
+                            <div class="jauge"><span>@s.Moyenne.ToString("0.0")</span><span class="jauge-barre"><span style="width: @((int)(s.Moyenne * 100 / maxMoyenne))%"></span></span></div>
+                        </td>
+                        <td class="num">
+                            @if (s.SansInscription > 0 && anneeEnCours)
+                            {
+                                <a class="pastille pastille-inscriptions" href="@Url.Action("Index", "Etudiants", new { idFiliere = s.IdFiliere, sansInscription = "true" })">@s.SansInscription</a>
+                            }
+                            else
+                            {
+                                <span class="texte-secondaire">@s.SansInscription</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th>Ensemble du département</th>
+                    <th class="num">@totalEtudiants</th>
+                    <th class="num">@totalInscriptions</th>
+                    <th class="num">@moyenneGenerale.ToString("0.0")</th>
+                    <th class="num">@totalSans</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p class="texte-secondaire note-calcul">« Modules par étudiant » = inscriptions de l'année divisées par le nombre d'étudiants de la filière. Cliquez sur le nombre d'étudiants sans inscription pour afficher leur liste.</p>
+}

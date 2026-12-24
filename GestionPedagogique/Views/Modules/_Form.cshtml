@@ -1,0 +1,25 @@
+﻿@model GestionPedagogique.Models.Module
+
+@Html.ValidationSummary(true, "")
+
+<div class="row g-3">
+    <div class="col-12">
+        @Html.LabelFor(m => m.Intitule, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Intitule, new { @class = "form-control", maxlength = 150, autocomplete = "off", autofocus = "autofocus" })
+        @Html.ValidationMessageFor(m => m.Intitule)
+    </div>
+    <div class="col-md-5">
+        @Html.LabelFor(m => m.VolumeHoraire, new { @class = "form-label" })
+        @* Html.TextBox (et non TextBoxFor) pour laisser le champ vide, et non « 0 », dans un nouveau module. *@
+        @Html.TextBox("VolumeHoraire", Model.VolumeHoraire > 0 ? (object)Model.VolumeHoraire : null,
+            new { @class = "form-control", type = "number", min = 1, max = 500, step = 1, inputmode = "numeric",
+                  data_val_number = "Saisissez le volume horaire sous forme d'un nombre entier." })
+        @Html.ValidationMessageFor(m => m.VolumeHoraire)
+        <div class="form-text">Un nombre d'heures strictement positif.</div>
+    </div>
+    <div class="col-md-7">
+        @Html.LabelFor(m => m.IdEnseignant, new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.IdEnseignant, (SelectList)ViewBag.ListeEnseignants, "Choisir un enseignant", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.IdEnseignant)
+    </div>
+</div>

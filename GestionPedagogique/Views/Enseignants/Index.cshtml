@@ -1,0 +1,86 @@
+﻿@using GestionPedagogique.Services
+@model PageDeListe<GestionPedagogique.Models.Enseignant>
+@{
+    ViewBag.Title = "Enseignants";
+    int total = Model.Total;
+    bool recherche = !string.IsNullOrEmpty((string)ViewBag.Q);
+    // Charge horaire = somme des volumes horaires des modules dont l'enseignant est responsable.
+    int maxCharge = (int)ViewBag.MaxCharge;
+}
+
+<div class="titre-page bandeau">
+    <div>
+        <h1>Enseignants</h1>
+        <p class="sous-titre">Chaque module a un enseignant responsable. Un enseignant qui a des modules ne peut pas être supprimé.</p>
+    </div>
+    <a class="btn btn-section" href="@Url.Action("Create")">@Html.Partial("_Icone", "plus") Ajouter un enseignant</a>
+</div>
+
+@using (Html.BeginForm("Index", "Enseignants", FormMethod.Get, new { @class = "filtres", role = "search" }))
+{
+    <div class="champ">
+        <label for="q">Nom ou prénom</label>
+        <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Par exemple : Benali ou Salma" />
+    </div>
+    <div class="boutons">
+        <button type="submit" class="btn btn-section">Rechercher</button>
+        @if (recherche)
+        {
+            <a class="btn btn-contour" href="@Url.Action("Index")">Effacer</a>
+        }
+    </div>
+}
+
+@if (total == 0)
+{
+    <div class="vide">
+        @if (recherche)
+        {
+            <p>Aucun enseignant ne correspond à cette recherche. Modifiez les termes ou effacez le filtre.</p>
+            <a class="btn btn-contour" href="@Url.Action("Index")">Effacer la recherche</a>
+        }
+        else
+        {
+            <p>Aucun enseignant n'est enregistré. Ajoutez-en un pour pouvoir lui confier des modules.</p>
+            <a class="btn btn-section" href="@Url.Action("Create")">Ajouter un enseignant</a>
+        }
+    </div>
+}
+else
+{
+    <p class="compteur">@total enseignant@(total > 1 ? "s" : "")@(recherche ? " trouvé" + (total > 1 ? "s" : "") : "")</p>
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead>
+                <tr>
+                    @Html.EnteteTri(Model, "Enseignant", "nom")
+                    @Html.EnteteTri(Model, "Modules", "modules", "num")
+                    @Html.EnteteTri(Model, "Charge horaire", "charge", "num")
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td class="nom-principal">
+                            <div class="cellule-personne">
+                                <span class="avatar av@(e.IdEnseignant % 6)">@e.Initiales</span>
+                                <span><a href="@Url.Action("Details", new { id = e.IdEnseignant })">@e.NomComplet</a><span class="email">@e.Email</span></span>
+                            </div>
+                        </td>
+                        <td class="num"><span class="pastille pastille-modules">@e.Modules.Count</span></td>
+                        @{ int charge = e.Modules.Sum(m => m.VolumeHoraire); }
+                        <td class="num"><div class="jauge"><span>@charge h</span><span class="jauge-barre"><span style="width: @(charge * 100 / maxCharge)%"></span></span></div></td>
+                        <td class="actions">
+                            <a href="@Url.Action("Details", new { id = e.IdEnseignant })">Ses modules</a>
+                            <a href="@Url.Action("Edit", new { id = e.IdEnseignant })">Modifier</a>
+                            <a class="lien-danger" href="@Url.Action("Delete", new { id = e.IdEnseignant })">Supprimer</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @Html.Pagination(Model)
+}

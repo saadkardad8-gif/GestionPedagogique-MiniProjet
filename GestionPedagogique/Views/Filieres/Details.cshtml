@@ -1,0 +1,47 @@
+﻿@model GestionPedagogique.Models.Filiere
+@{
+    ViewBag.Title = Model.NomFiliere;
+    int nb = Model.Etudiants.Count;
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Filières</a> / @Model.NomFiliere</div>
+
+<div class="titre-page">
+    <div>
+        <h1>@Model.NomFiliere</h1>
+        <p class="sous-titre">@nb étudiant@(nb > 1 ? "s" : "") dans cette filière.</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-contour" href="@Url.Action("Edit", new { id = Model.IdFiliere })">Modifier</a>
+        <a class="btn btn-section" href="@Url.Action("Create", "Etudiants", new { idFiliere = Model.IdFiliere })">Ajouter un étudiant</a>
+    </div>
+</div>
+
+@if (nb == 0)
+{
+    <div class="vide">
+        <p>Aucun étudiant n'est rattaché à cette filière. Vous pouvez la supprimer ou y ajouter un étudiant.</p>
+        <a class="btn btn-section" href="@Url.Action("Create", "Etudiants", new { idFiliere = Model.IdFiliere })">Ajouter un étudiant</a>
+    </div>
+}
+else
+{
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead>
+                <tr><th>Nom</th><th>Prénom</th><th>Adresse e-mail</th><th><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Etudiants)
+                {
+                    <tr>
+                        <td class="nom-principal"><a href="@Url.Action("Details", "Etudiants", new { id = e.IdEtudiant })">@e.Nom</a></td>
+                        <td>@e.Prenom</td>
+                        <td>@e.Email</td>
+                        <td class="actions"><a href="@Url.Action("Details", "Etudiants", new { id = e.IdEtudiant })">Fiche</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

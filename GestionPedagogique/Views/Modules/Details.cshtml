@@ -1,0 +1,77 @@
+﻿@model GestionPedagogique.Models.Module
+@{
+    ViewBag.Title = Model.Intitule;
+    var annees = (List<string>)ViewBag.Annees;
+    string annee = (string)ViewBag.Annee;
+    var inscrits = Model.Inscriptions
+        .Where(i => string.IsNullOrEmpty(annee) || i.AnneeUniversitaire == annee)
+        .OrderByDescending(i => i.AnneeUniversitaire)
+        .ThenBy(i => i.Etudiant.Nom).ThenBy(i => i.Etudiant.Prenom)
+        .ToList();
+    int nb = inscrits.Count;
+    string anneeCourante = GestionPedagogique.Controllers.BaseController.AnneeCourante();
+    int capacite = GestionPedagogique.Controllers.BaseController.CapaciteModule;
+    int occupees = Model.Inscriptions.Count(x => x.AnneeUniversitaire == anneeCourante);
+}
+
+<div class="fil"><a href="@Url.Action("Index")">Modules</a> / @Model.Intitule</div>
+
+<div class="titre-page">
+    <h1>@Model.Intitule</h1>
+    <div class="actions">
+        <a class="btn btn-contour" href="@Url.Action("Edit", new { id = Model.IdModule })">Modifier le module</a>
+        <a class="btn btn-section" href="@Url.Action("Create", "Inscriptions", new { idModule = Model.IdModule, depuis = "module" })">Inscrire un étudiant</a>
+    </div>
+</div>
+
+<dl class="fiche">
+    <dt>Volume horaire</dt><dd>@Model.VolumeHoraire heures</dd>
+    <dt>Places en @anneeCourante</dt><dd>@occupees inscrit@(occupees > 1 ? "s" : "") sur @capacite@(occupees >= capacite ? " (complet)" : "")</dd>
+    <dt>Enseignant responsable</dt>
+    <dd><a class="pastille pastille-enseignants" href="@Url.Action("Details", "Enseignants", new { id = Model.IdEnseignant })">@Model.Enseignant.NomComplet</a></dd>
+</dl>
+
+<div class="section-titre">
+    <h2>Étudiants inscrits</h2>
+    <span class="texte-secondaire">@nb inscription@(nb > 1 ? "s" : "")@(string.IsNullOrEmpty(annee) ? "" : " en " + annee)</span>
+</div>
+
+@if (annees.Count > 0)
+{
+    <div class="choix-annee" role="group" aria-label="Filtrer par année universitaire">
+        <a class="@(string.IsNullOrEmpty(annee) ? "actif" : "")" href="@Url.Action("Details", new { id = Model.IdModule })">Toutes les années</a>
+        @foreach (var a in annees)
+        {
+            <a class="@(a == annee ? "actif" : "")" href="@Url.Action("Details", new { id = Model.IdModule, annee = a })">@a</a>
+        }
+    </div>
+}
+
+@if (nb == 0)
+{
+    <div class="vide">
+        <p>Aucun étudiant n'est inscrit à ce module@(string.IsNullOrEmpty(annee) ? "" : " pour cette année").</p>
+        <a class="btn btn-section" href="@Url.Action("Create", "Inscriptions", new { idModule = Model.IdModule, depuis = "module" })">Inscrire un étudiant</a>
+    </div>
+}
+else
+{
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead>
+                <tr><th>Année</th><th>Étudiant</th><th>Filière</th><th><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var i in inscrits)
+                {
+                    <tr>
+                        <td><span class="pastille pastille-inscriptions">@i.AnneeUniversitaire</span></td>
+                        <td class="nom-principal"><a href="@Url.Action("Details", "Etudiants", new { id = i.IdEtudiant })">@i.Etudiant.NomComplet</a></td>
+                        <td>@i.Etudiant.Filiere.NomFiliere</td>
+                        <td class="actions"><a class="lien-danger" href="@Url.Action("Delete", "Inscriptions", new { id = i.IdInscription, depuis = "module" })">Désinscrire</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,99 @@
+﻿@using GestionPedagogique.Services
+@model PageDeListe<GestionPedagogique.Models.Module>
+@{
+    ViewBag.Title = "Modules";
+    int total = Model.Total;
+    int maxHeures = (int)ViewBag.MaxHeures;
+    bool recherche = (bool)ViewBag.Recherche;
+    // Remplissage : inscriptions de l'année en cours sur le nombre de places (valeur fixe du code).
+    string anneeCourante = GestionPedagogique.Controllers.BaseController.AnneeCourante();
+    int capacite = GestionPedagogique.Controllers.BaseController.CapaciteModule;
+}
+
+<div class="titre-page bandeau">
+    <div>
+        <h1>Modules</h1>
+        <p class="sous-titre">Recherchez un module par son intitulé, ou affichez ceux d'un seul enseignant.</p>
+    </div>
+    <a class="btn btn-section" href="@Url.Action("Create")">@Html.Partial("_Icone", "plus") Ajouter un module</a>
+</div>
+
+@using (Html.BeginForm("Index", "Modules", FormMethod.Get, new { @class = "filtres", role = "search" }))
+{
+    <div class="champ">
+        <label for="q">Intitulé</label>
+        <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Par exemple : réseaux" />
+    </div>
+    <div class="champ">
+        <label for="idEnseignant">Enseignant responsable</label>
+        @Html.DropDownList("idEnseignant", (SelectList)ViewBag.Enseignants, "Tous les enseignants", new { @class = "form-select" })
+    </div>
+    <div class="boutons">
+        <button type="submit" class="btn btn-section">Rechercher</button>
+        @if (recherche)
+        {
+            <a class="btn btn-contour" href="@Url.Action("Index")">Effacer</a>
+        }
+    </div>
+}
+
+@if (total == 0)
+{
+    <div class="vide">
+        @if (recherche)
+        {
+            <p>Aucun module ne correspond à cette recherche. Modifiez les termes ou effacez les filtres.</p>
+            <a class="btn btn-contour" href="@Url.Action("Index")">Effacer les filtres</a>
+        }
+        else
+        {
+            <p>Aucun module n'est enregistré. Ajoutez le premier pour pouvoir y inscrire des étudiants.</p>
+            <a class="btn btn-section" href="@Url.Action("Create")">Ajouter un module</a>
+        }
+    </div>
+}
+else
+{
+    <p class="compteur">@total module@(total > 1 ? "s" : "")@(recherche ? " trouvé" + (total > 1 ? "s" : "") : "")</p>
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead>
+                <tr>
+                    @Html.EnteteTri(Model, "Intitulé", "intitule")
+                    @Html.EnteteTri(Model, "Enseignant responsable", "enseignant")
+                    @Html.EnteteTri(Model, "Volume horaire", "volume", "num")
+                    @Html.EnteteTri(Model, "Places", "places", "num")
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td class="nom-principal"><a href="@Url.Action("Details", new { id = m.IdModule })">@m.Intitule</a></td>
+                        <td><a class="pastille pastille-enseignants" href="@Url.Action("Details", "Enseignants", new { id = m.IdEnseignant })">@m.Enseignant.NomComplet</a></td>
+                        <td class="num">
+                            <div class="jauge"><span>@m.VolumeHoraire h</span><span class="jauge-barre"><span style="width: @(m.VolumeHoraire * 100 / maxHeures)%"></span></span></div>
+                        </td>
+                        @{
+                            int occupees = m.Inscriptions.Count(x => x.AnneeUniversitaire == anneeCourante);
+                            string etat = occupees >= capacite ? "plein" : (occupees * 100 / capacite >= 80 ? "presque" : "ok");
+                        }
+                        <td class="num">
+                            <div class="jauge jauge-remplissage etat-@etat" title="@occupees inscription@(occupees > 1 ? "s" : "") en @anneeCourante pour @capacite places">
+                                <span>@occupees / @capacite@(etat == "plein" ? " · complet" : "")</span>
+                                <span class="jauge-barre"><span style="width: @(Math.Min(100, occupees * 100 / capacite))%"></span></span>
+                            </div>
+                        </td>
+                        <td class="actions">
+                            <a href="@Url.Action("Details", new { id = m.IdModule })">Fiche</a>
+                            <a href="@Url.Action("Edit", new { id = m.IdModule })">Modifier</a>
+                            <a class="lien-danger" href="@Url.Action("Delete", new { id = m.IdModule })">Supprimer</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @Html.Pagination(Model)
+}

@@ -1,0 +1,33 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Une erreur est survenue</title>
+    <link href="@Url.Content("~/Content/bootstrap.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/site.css")" rel="stylesheet" />
+</head>
+<body class="sec-home">
+    <div class="contenu" style="margin: 0 auto;">
+        <main class="feuille" style="margin-top: 3rem;">
+            <h1>Une erreur est survenue</h1>
+            <p class="lisible">L'opération n'a pas pu être terminée. Vérifiez que SQL Server est démarré et que la chaîne de
+                connexion de Web.config est correcte, puis réessayez.</p>
+            @{ var info = ViewData.Model as System.Web.Mvc.HandleErrorInfo; }
+            @if (Request.IsLocal && info != null)
+            {
+                <details class="detail-technique">
+                    <summary>Détail technique (visible seulement sur cet ordinateur)</summary>
+                    <p><strong>@info.Exception.GetType().Name</strong> : @info.Exception.Message</p>
+                    <p>Action : @info.ControllerName / @info.ActionName</p>
+                </details>
+            }
+            <p class="lisible">L'erreur a été notée dans le fichier App_Data\erreurs.log.</p>
+            <a class="btn btn-section" href="@Url.Action("Index", "Home")">Retourner à l'accueil</a>
+        </main>
+    </div>
+</body>
+</html>

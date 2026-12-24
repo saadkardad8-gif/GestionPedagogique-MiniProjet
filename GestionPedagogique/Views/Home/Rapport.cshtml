@@ -1,0 +1,127 @@
+﻿@{
+    ViewBag.Title = "Rapport statistique";
+    string annee = (string)ViewBag.Annee;
+    var annees = (List<string>)ViewBag.Annees;
+    var filieres = (List<GestionPedagogique.Controllers.StatFiliere>)ViewBag.Filieres;
+    var modules = (List<GestionPedagogique.Controllers.RapportModule>)ViewBag.Modules;
+    var enseignants = (List<GestionPedagogique.Controllers.RapportEnseignant>)ViewBag.Enseignants;
+    var alertes = (List<GestionPedagogique.Services.Notification>)ViewBag.Alertes;
+    int capacite = (int)ViewBag.Capacite;
+    int nbInscriptions = (int)ViewBag.NbInscriptions;
+    int sans = (int)ViewBag.SansInscription;
+    int nbEtudiants = (int)ViewBag.NbEtudiants;
+}
+
+<div class="entete-impression">
+    <img src="@Url.Content("~/Content/img/isga.png")" alt="ISGA" />
+    <div>
+        <strong>Rapport statistique</strong>
+        <span>ISGA · Département d'informatique · année universitaire @annee</span>
+        <span>Édité le @DateTime.Now.ToString("dd/MM/yyyy")</span>
+    </div>
+</div>
+
+<div class="titre-page hors-impression">
+    <div>
+        <h1>Rapport statistique</h1>
+        <p class="sous-titre">Un résumé de l'année universitaire @annee, mis en page pour l'impression sur une feuille A4.</p>
+    </div>
+    <div class="actions">
+        <button type="button" class="btn btn-section" onclick="window.print()">@Html.Partial("_Icone", "imprimer") Imprimer le rapport</button>
+    </div>
+</div>
+
+<div class="choix-annee hors-impression" role="group" aria-label="Choisir l'année universitaire">
+    @foreach (var a in annees)
+    {
+        <a class="@(a == annee ? "actif" : "")" href="@Url.Action("Rapport", new { annee = a })">@a</a>
+    }
+</div>
+
+<section class="rapport">
+    <h2>Chiffres clés</h2>
+    <dl class="chiffres-rapport">
+        <div><dt>Étudiants</dt><dd>@nbEtudiants</dd></div>
+        <div><dt>Enseignants</dt><dd>@ViewBag.NbEnseignants</dd></div>
+        <div><dt>Modules</dt><dd>@ViewBag.NbModules</dd></div>
+        <div><dt>Inscriptions @annee</dt><dd>@nbInscriptions</dd></div>
+        <div><dt>Étudiants sans inscription</dt><dd>@sans</dd></div>
+    </dl>
+</section>
+
+<section class="rapport">
+    <h2>Par filière</h2>
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead><tr><th>Filière</th><th class="num">Étudiants</th><th class="num">Inscriptions</th><th class="num">Modules par étudiant</th><th class="num">Sans inscription</th></tr></thead>
+            <tbody>
+                @foreach (var f in filieres)
+                {
+                    <tr>
+                        <td class="nom-principal">@f.Nom</td>
+                        <td class="num">@f.Etudiants</td>
+                        <td class="num">@f.Inscriptions</td>
+                        <td class="num">@f.Moyenne.ToString("0.0")</td>
+                        <td class="num">@f.SansInscription</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="rapport">
+    <h2>Modules</h2>
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead><tr><th>Module</th><th>Enseignant responsable</th><th class="num">Volume horaire</th><th class="num">Inscrits sur @capacite</th></tr></thead>
+            <tbody>
+                @foreach (var m in modules)
+                {
+                    <tr>
+                        <td class="nom-principal">@m.Intitule</td>
+                        <td>@m.Enseignant</td>
+                        <td class="num">@m.Heures h</td>
+                        <td class="num">@m.Inscrits / @capacite</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="rapport">
+    <h2>Charge horaire des enseignants</h2>
+    <div class="tableau-defilant">
+        <table class="registre">
+            <thead><tr><th>Enseignant</th><th class="num">Modules</th><th class="num">Charge horaire</th></tr></thead>
+            <tbody>
+                @foreach (var e in enseignants)
+                {
+                    <tr>
+                        <td class="nom-principal">@e.Nom</td>
+                        <td class="num">@e.Modules</td>
+                        <td class="num">@e.Heures h</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="rapport">
+    <h2>Points d'attention</h2>
+    @if (alertes.Count == 0)
+    {
+        <p>Aucune alerte à signaler.</p>
+    }
+    else
+    {
+        <ul class="points-attention">
+            @foreach (var n in alertes)
+            {
+                <li><strong>@n.Titre.</strong> @n.Detail</li>
+            }
+        </ul>
+    }
+</section>

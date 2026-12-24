@@ -1,0 +1,61 @@
+﻿@model List<GestionPedagogique.Services.Notification>
+@{
+    ViewBag.Title = "Notifications";
+    var aTraiter = Model.Where(n => n.Niveau == "attention").ToList();
+    var infos = Model.Where(n => n.Niveau != "attention").ToList();
+}
+
+<div class="titre-page">
+    <div>
+        <h1>Notifications</h1>
+        <p class="sous-titre">Ce qui demande votre attention, calculé à partir des données actuelles. La liste se met à jour dès qu'une fiche change.</p>
+    </div>
+</div>
+
+@if (aTraiter.Count == 0)
+{
+    <div class="alerte-accueil alerte-ok">
+        <strong>Rien à signaler</strong>
+        <span>Aucune alerte pour l'année @GestionPedagogique.Controllers.BaseController.AnneeCourante().</span>
+    </div>
+}
+else
+{
+    <h2 class="groupe-notif">À traiter <span class="pastille pastille-enseignants">@aTraiter.Count</span></h2>
+    <ul class="liste-notifs">
+        @foreach (var n in aTraiter)
+        {
+            <li class="notif notif-attention">
+                <span class="notif-signe" aria-hidden="true">!</span>
+                <div>
+                    <strong>@n.Titre</strong>
+                    <p>@n.Detail</p>
+                </div>
+                <a class="btn btn-contour btn-petit" href="@Url.Content("~" + n.Url)">@n.LibelleLien</a>
+            </li>
+        }
+    </ul>
+}
+
+@if (infos.Count > 0)
+{
+    <h2 class="groupe-notif">Pour information</h2>
+    <ul class="liste-notifs">
+        @foreach (var n in infos)
+        {
+            <li class="notif notif-info">
+                <span class="notif-signe" aria-hidden="true">i</span>
+                <div>
+                    <strong>@n.Titre</strong>
+                    <p>@n.Detail</p>
+                </div>
+                <a class="btn btn-contour btn-petit" href="@Url.Content("~" + n.Url)">@n.LibelleLien</a>
+            </li>
+        }
+    </ul>
+}
+
+<p class="texte-secondaire note-notifs">
+    Seuils utilisés : module « presque complet » à partir de @GestionPedagogique.Services.Notifications.SeuilPresquePleinPourcent % de @GestionPedagogique.Controllers.BaseController.CapaciteModule places,
+    enseignant signalé au-dessus de @GestionPedagogique.Services.Notifications.SeuilChargeHeures h de charge.
+</p>

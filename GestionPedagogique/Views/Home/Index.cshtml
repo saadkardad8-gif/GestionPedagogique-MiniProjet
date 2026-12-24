@@ -1,0 +1,214 @@
+﻿@{
+    ViewBag.Title = "Accueil";
+    int nbFilieres = (int)ViewBag.NbFilieres;
+    int nbEtudiants = (int)ViewBag.NbEtudiants;
+    int nbEnseignants = (int)ViewBag.NbEnseignants;
+    int nbModules = (int)ViewBag.NbModules;
+    int nbInscriptions = (int)ViewBag.NbInscriptions;
+    int sansInscription = (int)ViewBag.SansInscription;
+    var repartition = (List<GestionPedagogique.Controllers.RepartitionFiliere>)ViewBag.Repartition;
+    var dernieres = (List<GestionPedagogique.Models.Inscription>)ViewBag.Dernieres;
+    var topModules = (List<GestionPedagogique.Controllers.ModuleDemande>)ViewBag.TopModules;
+    var annees = (List<string>)ViewBag.Annees;
+    string anneeChoisie = (string)ViewBag.AnneeChoisie;   // null = toutes les années
+    var colonnes = (List<GestionPedagogique.Controllers.InscriptionsAnnee>)ViewBag.InscParAnnee;
+    int maxColonne = colonnes.Count == 0 ? 1 : Math.Max(1, colonnes.Max(x => x.Nombre));
+    string libelleAnnee = anneeChoisie == null ? "toutes les années" : anneeChoisie;
+    int maxDemande = topModules.Count == 0 ? 1 : Math.Max(1, topModules.Max(x => x.Nombre));
+    var operations = (List<GestionPedagogique.Services.Journal.Entree>)ViewBag.Operations;
+    int maxEtudiants = repartition.Count == 0 ? 1 : Math.Max(1, repartition.Max(x => x.Nombre));
+}
+
+<section class="hero">
+    <div class="hero-texte">
+        <span class="badge-annee">@Html.Partial("_Icone", "calendrier") Année universitaire @ViewBag.AnneeCourante</span>
+        <h1>Gestion des activités pédagogiques</h1>
+        <p class="chapo">Filières, étudiants, enseignants, modules et inscriptions du département d'informatique, au même endroit.</p>
+        <div class="actions">
+            <a class="btn btn-section" href="@Url.Action("Create", "Inscriptions")">@Html.Partial("_Icone", "plus") Inscrire un étudiant à un module</a>
+            <a class="btn btn-contour" href="@Url.Action("Create", "Etudiants")">Ajouter un étudiant</a>
+        </div>
+    </div>
+</section>
+
+<div class="cartes">
+    <a class="carte-stat carte-filieres" href="@Url.Action("Index", "Filieres")">
+        <span class="puce">@Html.Partial("_Icone", "filieres")</span>
+        <span class="nombre">@nbFilieres</span>
+        <span class="intitule">Filières</span>
+        <span class="detail">Les parcours du département</span>
+        <span class="ouvrir">Ouvrir @Html.Partial("_Icone", "fleche")</span>
+    </a>
+    <a class="carte-stat carte-etudiants" href="@Url.Action("Index", "Etudiants")">
+        <span class="puce">@Html.Partial("_Icone", "etudiants")</span>
+        <span class="nombre">@nbEtudiants</span>
+        <span class="intitule">Étudiants</span>
+        <span class="detail">Fiches et filières</span>
+        <span class="ouvrir">Ouvrir @Html.Partial("_Icone", "fleche")</span>
+    </a>
+    <a class="carte-stat carte-enseignants" href="@Url.Action("Index", "Enseignants")">
+        <span class="puce">@Html.Partial("_Icone", "enseignants")</span>
+        <span class="nombre">@nbEnseignants</span>
+        <span class="intitule">Enseignants</span>
+        <span class="detail">Responsables de modules</span>
+        <span class="ouvrir">Ouvrir @Html.Partial("_Icone", "fleche")</span>
+    </a>
+    <a class="carte-stat carte-modules" href="@Url.Action("Index", "Modules")">
+        <span class="puce">@Html.Partial("_Icone", "modules")</span>
+        <span class="nombre">@nbModules</span>
+        <span class="intitule">Modules</span>
+        <span class="detail">Volume horaire et responsable</span>
+        <span class="ouvrir">Ouvrir @Html.Partial("_Icone", "fleche")</span>
+    </a>
+    <a class="carte-stat carte-inscriptions" href="@Url.Action("Index", "Inscriptions")">
+        <span class="puce">@Html.Partial("_Icone", "inscriptions")</span>
+        <span class="nombre">@nbInscriptions</span>
+        <span class="intitule">Inscriptions</span>
+        <span class="detail">Étudiant, module et année</span>
+        <span class="ouvrir">Ouvrir @Html.Partial("_Icone", "fleche")</span>
+    </a>
+</div>
+
+@if (sansInscription > 0)
+{
+    <a class="alerte-accueil alerte-attention" href="@Url.Action("Index", "Etudiants", new { sansInscription = "true" })">
+        <strong>@sansInscription étudiant@(sansInscription > 1 ? "s" : "") sans inscription</strong>
+        <span>@(sansInscription > 1 ? "Ils ne sont" : "Il n'est") inscrit@(sansInscription > 1 ? "s" : "") à aucun module en @ViewBag.AnneeCourante. Voir la liste</span>
+        @Html.Partial("_Icone", "fleche")
+    </a>
+}
+else
+{
+    <div class="alerte-accueil alerte-ok">
+        <strong>Tous les étudiants sont inscrits</strong>
+        <span>Chaque étudiant a au moins un module en @ViewBag.AnneeCourante.</span>
+    </div>
+}
+
+<div class="accueil-grille">
+    <section class="panneau carte-etudiants">
+        <h2>Étudiants par filière</h2>
+        <p class="legende">Répartition des @nbEtudiants étudiants inscrits au département.</p>
+        @if (repartition.Count == 0)
+        {
+            <p class="texte-secondaire">Aucune filière n'est enregistrée pour le moment.</p>
+        }
+        else
+        {
+            <ul class="barres">
+                @foreach (var f in repartition)
+                {
+                    <li class="ligne">
+                        <span class="nom">@f.Nom</span>
+                        <span class="valeur">@f.Nombre</span>
+                        <span class="piste"><span style="width: @(f.Nombre * 100 / maxEtudiants)%"></span></span>
+                    </li>
+                }
+            </ul>
+        }
+        <a class="plus" href="@Url.Action("Index", "Filieres")">Voir les filières</a>
+        <a class="plus plus-2" href="@Url.Action("Statistiques", "Filieres")">Statistiques par filière</a>
+    </section>
+
+    <section class="panneau carte-inscriptions">
+        <h2>Dernières inscriptions</h2>
+        <p class="legende">Les six inscriptions les plus récentes.</p>
+        @if (dernieres.Count == 0)
+        {
+            <p class="texte-secondaire">Aucune inscription n'est enregistrée pour le moment.</p>
+        }
+        else
+        {
+            <ul class="derniers">
+                @foreach (var i in dernieres)
+                {
+                    <li>
+                        <span class="avatar av@(i.IdEtudiant % 6)">@i.Etudiant.Initiales</span>
+                        <span class="qui">
+                            <a href="@Url.Action("Details", "Etudiants", new { id = i.IdEtudiant })">@i.Etudiant.NomComplet</a>
+                            <span>@i.Module.Intitule</span>
+                        </span>
+                        <span class="pastille pastille-inscriptions">@i.AnneeUniversitaire</span>
+                    </li>
+                }
+            </ul>
+        }
+        <a class="plus" href="@Url.Action("Index", "Inscriptions")">Voir toutes les inscriptions</a>
+    </section>
+
+    <section class="panneau carte-journal">
+        <h2>Dernières opérations</h2>
+        <p class="legende">Créations, modifications et suppressions notées dans le journal.</p>
+        @if (operations.Count == 0)
+        {
+            <p class="texte-secondaire">Rien n'a encore été noté : le journal se remplit dès qu'une fiche change.</p>
+        }
+        else
+        {
+            <ul class="historique">
+                @foreach (var o in operations)
+                {
+                    <li>
+                        <span class="quand">@o.Date.ToString("dd/MM HH:mm")</span>
+                        <span class="pastille @(o.Action == "Création" ? "pastille-etudiants" : (o.Action == "Suppression" ? "pastille-inscriptions" : "pastille-enseignants"))">@o.Action</span>
+                        <span class="quoi"><strong>@o.Type</strong> · @o.Libelle</span>
+                    </li>
+                }
+            </ul>
+        }
+        <a class="plus" href="@Url.Action("Journal", "Home")">Voir tout le journal</a>
+        <a class="plus plus-2" href="@Url.Action("Rapport", "Home")">Rapport imprimable</a>
+    </section>
+
+    <section class="panneau panneau-large carte-modules">
+        <div class="panneau-entete">
+            <div>
+                <h2>Activité par année</h2>
+                <p class="legende">Choisissez une année : le classement des modules change, la colonne choisie est mise en avant.</p>
+            </div>
+            <div class="choix-annee" role="group" aria-label="Choisir l'année universitaire">
+                @foreach (var a in annees)
+                {
+                    <a class="@(a == anneeChoisie ? "actif" : "")" href="@Url.Action("Index", new { annee = a })">@a</a>
+                }
+                <a class="@(anneeChoisie == null ? "actif" : "")" href="@Url.Action("Index", new { annee = "toutes" })">Toutes</a>
+            </div>
+        </div>
+
+        <div class="deux-graphiques">
+            <div>
+                <h3>Inscriptions par année</h3>
+                <div class="colonnes" role="img" aria-label="Nombre d'inscriptions par année universitaire">
+                    @foreach (var c in colonnes)
+                    {
+                        <a class="colonne @(c.Annee == anneeChoisie ? "actif" : "")" href="@Url.Action("Index", new { annee = c.Annee })" title="@c.Nombre inscription@(c.Nombre > 1 ? "s" : "") en @c.Annee">
+                            <span class="zone"><span class="valeur">@c.Nombre</span><span class="barre" style="height: @(c.Nombre * 78 / maxColonne)%"></span></span>
+                            <span class="annee">@c.Annee</span>
+                        </a>
+                    }
+                </div>
+            </div>
+            <div>
+                <h3>Modules les plus demandés <span class="texte-secondaire">(@libelleAnnee)</span></h3>
+                @if (topModules.Count == 0)
+                {
+                    <p class="texte-secondaire">Aucune inscription pour @libelleAnnee.</p>
+                }
+                else
+                {
+                    <ol class="barres classement">
+                        @foreach (var m in topModules)
+                        {
+                            <li class="ligne">
+                                <span class="nom">@m.Intitule</span>
+                                <span class="valeur">@m.Nombre inscrit@(m.Nombre > 1 ? "s" : "")</span>
+                                <span class="piste"><span style="width: @(m.Nombre * 100 / maxDemande)%"></span></span>
+                            </li>
+                        }
+                    </ol>
+                }
+            </div>
+        </div>
+        <a class="plus" href="@Url.Action("Index", "Modules")">Voir les modules</a>
+    </section>
+</div>

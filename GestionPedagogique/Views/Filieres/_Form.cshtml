@@ -1,0 +1,26 @@
+﻿@model GestionPedagogique.Models.Filiere
+
+@Html.ValidationSummary(true, "")
+
+@if (ViewBag.Doublons != null)
+{
+    <div class="alerte-doublon" role="alert">
+        <strong>Une filière au nom très proche existe déjà :</strong>
+        <ul>
+            @foreach (string d in (System.Collections.Generic.List<string>)ViewBag.Doublons)
+            {
+                <li>@d</li>
+            }
+        </ul>
+        <label class="confirmer-doublon">
+            <input type="checkbox" name="creerQuandMeme" value="true" required />
+            Ce n'est pas un doublon : créer quand même
+        </label>
+    </div>
+}
+
+<div class="mb-3">
+    @Html.LabelFor(m => m.NomFiliere, new { @class = "form-label" })
+    @Html.TextBoxFor(m => m.NomFiliere, new { @class = "form-control", maxlength = 100, autofocus = "autofocus" })
+    @Html.ValidationMessageFor(m => m.NomFiliere)
+</div>

@@ -1,0 +1,137 @@
+﻿@{
+    // La rubrique active se déduit du contrôleur courant : elle donne sa couleur à toute la page.
+    string ctl = ((string)ViewContext.RouteData.Values["controller"] ?? "Home").ToLowerInvariant();
+    string actionCourante = ((string)ViewContext.RouteData.Values["action"] ?? "").ToLowerInvariant();
+    int nbNotifs = GestionPedagogique.Services.Notifications.Nombre();
+    var menu = new[]
+    {
+        new { Cle = "home",         Titre = "Accueil",      Controleur = "Home" },
+        new { Cle = "filieres",     Titre = "Filières",     Controleur = "Filieres" },
+        new { Cle = "etudiants",    Titre = "Étudiants",    Controleur = "Etudiants" },
+        new { Cle = "enseignants",  Titre = "Enseignants",  Controleur = "Enseignants" },
+        new { Cle = "modules",      Titre = "Modules",      Controleur = "Modules" },
+        new { Cle = "inscriptions", Titre = "Inscriptions", Controleur = "Inscriptions" }
+    };
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title – Gestion pédagogique ISGA</title>
+    <link rel="icon" type="image/png" href="@Url.Content("~/Content/img/isga.png")" />
+    <script>
+        // Thème mémorisé : appliqué avant l'affichage pour éviter un éclair de page claire.
+        (function () { try { if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) { } })();
+    </script>
+    <link href="@Url.Content("~/Content/bootstrap.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/site.css")?v=@(System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Content/site.css")).Ticks)" rel="stylesheet" />
+</head>
+<body class="sec-@ctl">
+    <div class="app">
+        <aside class="lateral">
+            <a class="marque" href="@Url.Action("Index", "Home")">
+                <span class="marque-logo"><img src="@Url.Content("~/Content/img/isga.png")" alt="ISGA, Institut supérieur d'ingénierie et des affaires" /></span>
+                <span class="marque-titre">Gestion pédagogique<small>Département d'informatique</small></span>
+            </a>
+
+            <nav class="menu" aria-label="Rubriques">
+                <span class="menu-titre">Navigation</span>
+                @foreach (var o in menu)
+                {
+                    <a class="menu-lien nav-@o.Cle @(o.Cle == ctl && !(ctl == "home" && actionCourante != "index") ? "actif" : "")"
+                       href="@Url.Action("Index", o.Controleur)"
+                       aria-current="@(o.Cle == ctl ? "page" : null)"><span class="puce">@Html.Partial("_Icone", o.Cle)</span>@o.Titre</a>
+                }
+            </nav>
+
+            <nav class="menu menu-outils" aria-label="Outils">
+                <span class="menu-titre">Outils</span>
+                <a class="menu-lien @(ctl == "home" && actionCourante == "notifications" ? "actif" : "")" href="@Url.Action("Notifications", "Home")"><span class="puce">@Html.Partial("_Icone", "cloche")</span>Notifications</a>
+                <a class="menu-lien @(ctl == "home" && actionCourante == "journal" ? "actif" : "")" href="@Url.Action("Journal", "Home")"><span class="puce">@Html.Partial("_Icone", "journal")</span>Journal</a>
+                <a class="menu-lien @(ctl == "home" && actionCourante == "rapport" ? "actif" : "")" href="@Url.Action("Rapport", "Home")"><span class="puce">@Html.Partial("_Icone", "rapport")</span>Rapport</a>
+            </nav>
+
+            <div class="lateral-bas">
+                Année universitaire
+                <strong>@GestionPedagogique.Controllers.BaseController.AnneeCourante()</strong>
+            </div>
+        </aside>
+
+        <div class="principal">
+            <div class="barre-haute">
+                <span class="lieu"><strong>ISGA</strong><span class="lieu-detail"> · Département d'informatique</span></span>
+                <form class="recherche-globale" action="@Url.Action("Recherche", "Home")" method="get" role="search">
+                    <label class="visually-hidden" for="recherche-globale">Rechercher dans toute l'application</label>
+                    <input type="search" id="recherche-globale" name="q" class="form-control" placeholder="Rechercher partout (touche /)" pattern="[^&lt;&gt;]*" title="Les signes &lt; et &gt; ne sont pas autorisés" autocomplete="off" />
+                </form>
+                <span class="outils-haut">
+                    <button type="button" class="bouton-palette" id="ouvrir-palette" title="Ouvrir la palette de commandes (Ctrl + K)">
+                        @Html.Partial("_Icone", "recherche")<span class="libelle-palette">Commandes</span><kbd>Ctrl K</kbd>
+                    </button>
+                    <a class="cloche" href="@Url.Action("Notifications", "Home")" title="@(nbNotifs == 0 ? "Aucune alerte" : nbNotifs + " alerte" + (nbNotifs > 1 ? "s" : "") + " à traiter")" aria-label="Notifications : @nbNotifs à traiter">
+                        @Html.Partial("_Icone", "cloche")
+                        @if (nbNotifs > 0)
+                        {
+                            <span class="cloche-badge">@(nbNotifs > 9 ? "9+" : nbNotifs.ToString())</span>
+                        }
+                    </a>
+                    <button type="button" class="bascule-theme" id="bascule-theme" aria-pressed="false" title="Basculer entre le thème clair et le thème sombre">
+                        <span class="pour-sombre">@Html.Partial("_Icone", "lune")<span>Mode sombre</span></span>
+                        <span class="pour-clair">@Html.Partial("_Icone", "soleil")<span>Mode clair</span></span>
+                    </button>
+                    <span class="annee-en-cours">@Html.Partial("_Icone", "calendrier") <span class="libelle-annee">Année universitaire </span><strong>@GestionPedagogique.Controllers.BaseController.AnneeCourante()</strong></span>
+                </span>
+            </div>
+
+            <div class="contenu">
+                <main class="feuille">
+                    @Html.Partial("_Messages")
+                    @RenderBody()
+                </main>
+            </div>
+
+            <footer class="pied">
+                Mini-projet ASP.NET MVC 5, Entity Framework 6 et SQL Server.
+            </footer>
+        </div>
+    </div>
+
+    <script src="@Url.Content("~/Scripts/jquery.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/jquery.validate.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/messages_fr.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/jquery.validate.unobtrusive.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/bootstrap.bundle.min.js")"></script>
+    <script>window.GP = { suggestions: "@Url.Action("Suggestions", "Home")", racine: "@Url.Content("~/")",
+        pagesSupplementaires: [
+            { type: "Page", libelle: "Notifications", url: "@Url.Action("Notifications", "Home")" },
+            { type: "Page", libelle: "Journal des opérations", url: "@Url.Action("Journal", "Home")" },
+            { type: "Page", libelle: "Rapport statistique imprimable", url: "@Url.Action("Rapport", "Home")" }
+        ] };</script>
+    <script src="@Url.Content("~/Scripts/interface.js")?v=@(System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Scripts/interface.js")).Ticks)"></script>
+    <script src="@Url.Content("~/Scripts/curseur.js")?v=@(System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Scripts/curseur.js")).Ticks)"></script>
+    <script>
+        (function () {
+            var bouton = document.getElementById("bascule-theme");
+            var racine = document.documentElement;
+            function afficher() { bouton.setAttribute("aria-pressed", racine.getAttribute("data-theme") === "dark" ? "true" : "false"); }
+            afficher();
+            // Touche « / » : place le curseur dans la recherche globale (sauf si on écrit déjà dans un champ).
+            document.addEventListener("keydown", function (e) {
+                var cible = e.target.tagName;
+                if (e.key === "/" && cible !== "INPUT" && cible !== "TEXTAREA" && cible !== "SELECT") {
+                    e.preventDefault();
+                    document.getElementById("recherche-globale").focus();
+                }
+            });
+            bouton.addEventListener("click", function () {
+                var sombre = racine.getAttribute("data-theme") !== "dark";
+                if (sombre) { racine.setAttribute("data-theme", "dark"); } else { racine.removeAttribute("data-theme"); }
+                try { localStorage.setItem("theme", sombre ? "dark" : "light"); } catch (e) { }
+                afficher();
+            });
+        })();
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>
