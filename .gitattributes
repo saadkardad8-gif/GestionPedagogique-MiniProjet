@@ -1,0 +1,2 @@
+# Les scripts SQL Server (.sql) sont comptés comme "SQL" dans la barre des langages GitHub
+*.sql linguist-language=SQL
